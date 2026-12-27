@@ -1,5 +1,9 @@
 # dsh-ecom-recon
 
+[![npm version](https://img.shields.io/npm/v/dsh-ecom-recon?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-ecom-recon)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
+[![dshfind downloads](https://dshfind.com/api/badge/PerryLink/dsh-ecom-recon?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-ecom-recon?ref=badge)
+
 简体中文 | [English](README-en.md)
 
 **面向 DeepSeek Harness 的电商零 API 本地多表对账与净毛利核算插件：直接读取淘宝/抖店/拼多多/微信小店导出的订单、资金、推广费与成本表，用定点数精确核算单品真实净毛利并揪出隐形亏钱款。**
@@ -33,6 +37,11 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-ecom-recon'
 > 导入 `./recon/` 里的抖店 12 月订单表、资金账单、千川消耗表和 SKU 成本表，帮我做订单资金核对、分摊推广费，列出净毛利最低的 5 个亏钱 SKU 和全部异常订单。
 
 卸载请执行 `dsh plugin --profile <name> remove dsh-ecom-recon`。
+
+
+### 从 DSH Desktop 市场安装
+
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
 
 ## 核心能力
 
@@ -76,7 +85,7 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-ecom-recon'
 
 - **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
 - **Node.js**：`>=24.9.0 <25`
-- **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`cordis ^4.0.0`
+- **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`@deepseek-ai/cordis >=4.0.5 <5.0.0`
 
 ## FAQ
 
