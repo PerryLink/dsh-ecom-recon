@@ -1,98 +1,46 @@
-# dsh-ecom-recon
+# DSH Ecom Recon (`dsh-ecom-recon`)
 
-[简体中文](README.md) | English
+[简体中文](README.md) | **English** | [繁體中文](README-zh-TW.md) | [日本語](README-ja.md) | [한국어](README-ko.md) | [हिन्दी](README-hi.md) | [Español](README-es.md) | [Português](README-pt.md) | [Français](README-fr.md) | [Deutsch](README-de.md) | [Русский](README-ru.md)
 
-> E-commerce order, platform settlement, refund, and ad-spend reconciliation engine for true SKU net margin (`perrylink-ecom-recon`).
+Zero-API offline e-commerce multi-table reconciliation and true SKU net-margin engine for DeepSeek Harness 0.4.x (npm package `dsh-ecom-recon`, Cordis ID `perrylink-ecom-recon`). Zero native dependencies—never logs into merchant portals or collects cookies. Auto-handles UTF-8 BOM and GB18030 CSV exports with `BigInt` integer-cent arithmetic and cross-month refund dual-basis reporting.
 
-<!-- automd:compat -->
-- **DSH Compatibility**: `>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**: `>=24.9.0 <25 || >=26.13.1`
-- **Data Flow**: Local-only CSV/table reconciliation; zero store financial data uploaded
-- **License**: Apache-2.0
-<!-- /automd:compat -->
+## Key Capabilities
 
-## Overview
-
-`dsh-ecom-recon` solves the hardest operational finance problem for multi-channel e-commerce sellers (Taobao/Tmall, Douyin, JD, PDD, Shopify): matching gross orders against delayed platform settlements, shipping insurance, platform commissions, refunds, and ad spend to compute real SKU-level net margin.
+- **Offline Multi-Table Ingestion**: Imports order, settlement, ad-spend, and SKU cost sheets with automatic UTF-8 BOM and GB18030 encoding support.
+- **Order-Level Reconciliation**: Matches order payments, platform commissions, refunds, and settlement payouts to surface variances.
+- **Flexible Ad-Spend Allocation**: Allocates platform ad spend (Qianchuan, Zhitoongche, PDD Ads) to SKUs by direct attribution or GMV weight.
+- **BigInt Precision & Dual-Basis Refunds**: Uses `BigInt` integer cents to eliminate floating-point drift, ranks SKU net margin and return rates, and compares order-month vs. refund-month cross-month refund bases.
 
 ## Quick Start
 
-Install the plugin in DeepSeek Harness:
-
 ```bash
-dsh plugin add dsh-ecom-recon
+dsh plugin --profile <profile> add dsh-ecom-recon
 ```
 
-Or configure it in `cordis.patch.yml`:
-
-```yaml
-plugins:
-  perrylink-ecom-recon:
-    dataDir: ~/.dsh/ecom-recon
-    defaultAdAllocation: gmv
-```
-
-**First prompt to try**:
-
-> Ingest our order export, platform settlement bills, and ad-spend CSV for this month, allocate ad spend by SKU GMV, and export all negative-margin SKUs and settlement gaps.
-
-## Core Capabilities
-
-- **Multi-Source Bill Ingestion**: Normalizes order tables, settlement statements, refund logs, and ad-spend reports (`ecom_ingest_bills`).
-- **Order-to-Settlement Matching**: Reconciles order IDs across settlement delays, partial refunds, and platform fee deductions (`ecom_match_orders`).
-- **Flexible Ad-Spend Allocation**: Distributes campaign-level ad costs to SKUs by GMV share, order count, or explicit mapping (`ecom_allocate_ad_spend`).
-- **True SKU Net Margin**: Calculates gross revenue, COGS, platform fees, shipping, ad cost, refund rate, and net margin per SKU (`ecom_sku_margin`).
-- **Anomaly & Leakage Export**: Flags missing settlements, over-deducted commissions, and loss-making SKUs (`ecom_export_anomalies`).
-
-## How It Works
-
-1. Load order, settlement, and ad-spend files with `ecom_ingest_bills`.
-2. Reconcile order-to-cash gaps via `ecom_match_orders`.
-3. Allocate advertising spend via `ecom_allocate_ad_spend`.
-4. Compute SKU profitability (`ecom_sku_margin`) and export exception lists (`ecom_export_anomalies`).
+Once installed, import locally exported e-commerce CSV files in DeepSeek Harness to run order reconciliation, ad-spend allocation, true SKU net-margin ranking, and anomaly export. See [docs/MARKET-en.md](docs/MARKET-en.md) for marketplace details and [docs/SCREENSHOT-STORYBOARD.md](docs/SCREENSHOT-STORYBOARD.md) for the capture storyboard.
 
 ## Tools
 
-| Tool | Purpose | Side Effects |
+| Tool | Risk Tier | Description |
 | --- | --- | --- |
-| `ecom_ingest_bills` | Ingest and normalize order, settlement, COGS, and ad-spend tables | Writes local recon workspace |
-| `ecom_match_orders` | Match orders against settlement bills and surface unsettled/mismatched records | Read-only |
-| `ecom_allocate_ad_spend` | Allocate campaign ad spend to SKUs using GMV, unit, or custom weights | Updates local allocation table |
-| `ecom_sku_margin` | Compute full SKU P&L and net margin breakdown | Read-only |
-| `ecom_export_anomalies` | Export settlement discrepancies and negative-margin SKUs to CSV/JSON | Writes output report |
+| `ecom_ingest_bills` | R1 Local Write | Imports order, settlement, ad-spend, and SKU cost tables (auto-detects UTF-8 BOM and GB18030) |
+| `ecom_match_orders` | R0 Read-Only | Reconciles order payments, platform commissions, refunds, and settlement variances order by order |
+| `ecom_allocate_ad_spend` | R0 Read-Only | Allocates ad spend (Qianchuan / Zhitoongche / PDD Ads) to SKUs via direct attribution or GMV weight |
+| `ecom_sku_margin` | R0 Read-Only | Computes SKU net margin, margin rate, and return rate with `BigInt` integer-cent math and cross-month refund dual-basis (order month vs. refund month) |
+| `ecom_export_anomalies` | R1 Local Write | Exports missing-cost, settlement-variance, and negative-margin anomaly order lists |
 
 ## Configuration
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `dataDir` | `string` | `~/.dsh/ecom-recon` | Working directory for reconciliation datasets |
-| `defaultAdAllocation` | `'gmv' \| 'units' \| 'equal'` | `'gmv'` | Default campaign-to-SKU ad allocation method |
+This plugin works out of the box with zero configuration keys in `cordis.patch.yml`. All input file paths and allocation options are supplied per tool call.
 
-## Security & Privacy Boundaries
+## Security & Scope
 
-- **Local-Only Financial Processing**: Store GMV, COGS, and settlement statements stay strictly on disk.
-- **Auditable Formula Trail**: Every margin figure exposes its component deductions so finance teams can verify every cent.
+- **Network Boundary**: `Plugin Local-Only` / `Egress: Unknown (Host-Managed)`. Never logs into merchant portals or collects account cookies/tokens.
+- **Accounting Basis**: Uses a management accounting basis for operational analysis and anomaly auditing; not intended for formal statutory tax filing.
+- **Payload Guardrail**: Every tool call returns a concise `<= 8 KB` summary; full anomaly details are exported locally via `ecom_export_anomalies`.
 
-## Compatibility
+## Compatibility & License
 
-Tested against DeepSeek Harness `0.4.0-rc.1`, `@deepseek-ai/cordis` `4.2.x`, and Node.js `24.9+`.
-
-## FAQ
-
-**Can it handle orders placed in one month and settled in the next?**
-Yes. `ecom_match_orders` tracks cross-period settlement windows and separates pending-settlement receivables from genuine leakage.
-
-## Ecosystem
-
-Part of the **PerryLink DSH Plugin Ecosystem**. Pairs with `dsh-sku-prep` (catalog launch), `dsh-review-miner` (customer VoC), and `dsh-bi-canvas` (interactive dashboards).
-
-## Development & License
-
-```bash
-pnpm install
-pnpm run check
-```
-
-Licensed under the **Apache-2.0** License.
-
-<!-- automd:footer -->
+- **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0` (adapted for `0.4.1-alpha.1` default PTC mode)
+- **Node.js**: `^24.22.3 || >=26.13.1`
+- **License**: Apache-2.0 (see [LICENSE](LICENSE))

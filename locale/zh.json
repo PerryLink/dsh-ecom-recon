@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "name": "DSH Ecom Recon（零 API 离线电商多表对账与真实 SKU 净毛利引擎）",
+    "description": "面向 DeepSeek Harness 0.4.x 的零 API 离线电商对账插件：兼容 UTF-8 BOM/GB18030，BigInt 整数分定点数核算真实 SKU 净毛利与跨月退款双口径对照。",
+    "detail": "docs/MARKET-zh.md"
+  }
+}

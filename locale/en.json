@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "name": "DSH Ecom Recon (Zero-API Offline E-Commerce Reconciliation & SKU Net-Margin Engine)",
+    "description": "Offline multi-table e-commerce reconciliation and true SKU net-margin engine for DeepSeek Harness 0.4.x with BigInt integer-cent arithmetic and cross-month refund dual-basis.",
+    "detail": "docs/MARKET-en.md"
+  }
+}
